@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import android.os.Build
 import androidx.exifinterface.media.ExifInterface
 import com.desqueeze.domain.model.ProcessingResult
 import com.desqueeze.domain.model.SqueezeRatio
@@ -58,11 +59,7 @@ class ImageProcessor @Inject constructor(
 
             // Save the processed image
             FileOutputStream(outputFile).use { out ->
-                val format = when (outputFile.extension.lowercase()) {
-                    "png" -> Bitmap.CompressFormat.PNG
-                    "webp" -> Bitmap.CompressFormat.WEBP_LOSSLESS
-                    else -> Bitmap.CompressFormat.JPEG
-                }
+                val format = getCompressFormat(outputFile.extension.lowercase())
                 desqueezedBitmap.compress(format, quality, out)
             }
 
@@ -84,6 +81,36 @@ class ImageProcessor @Inject constructor(
 
         } catch (e: Exception) {
             ProcessingResult.Error("Processing failed: ${e.message}")
+        }
+    }
+
+    private fun getCompressFormat(extension: String): Bitmap.CompressFormat {
+        return when (extension) {
+            "png" -> Bitmap.CompressFormat.PNG
+            "webp" -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Bitmap.CompressFormat.WEBP_LOSSLESS
+                } else {
+                    @Suppress("DEPRECATION")
+                    Bitmap.CompressFormat.WEBP
+                }
+            }
+            "heic", "heif" -> {
+                // HEIF support added in Android Q (API 29)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    try {
+                        // Try to use HEIF if available
+                        Bitmap.CompressFormat.valueOf("HEIF")
+                    } catch (e: Exception) {
+                        // Fallback to JPEG if HEIF enum not available
+                        Bitmap.CompressFormat.JPEG
+                    }
+                } else {
+                    // Pre-Android Q, use JPEG
+                    Bitmap.CompressFormat.JPEG
+                }
+            }
+            else -> Bitmap.CompressFormat.JPEG
         }
     }
 

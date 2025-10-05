@@ -30,6 +30,12 @@ class HomeViewModel @Inject constructor(
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
 
+    private val _selectedItems = MutableStateFlow<List<Media>>(emptyList())
+    val selectedItems: StateFlow<List<Media>> = _selectedItems
+
+    private val _isSelectionMode = MutableStateFlow(false)
+    val isSelectionMode: StateFlow<Boolean> = _isSelectionMode
+
     fun loadMedia() {
         viewModelScope.launch {
             _isLoading.value = true
@@ -158,5 +164,31 @@ class HomeViewModel @Inject constructor(
         }
 
         return mediaList.sortedByDescending { it.dateAdded }
+    }
+
+    fun toggleSelection(media: Media) {
+        _selectedItems.value = if (_selectedItems.value.contains(media)) {
+            _selectedItems.value - media
+        } else {
+            _selectedItems.value + media
+        }
+
+        // Exit selection mode if no items are selected
+        if (_selectedItems.value.isEmpty()) {
+            _isSelectionMode.value = false
+        }
+    }
+
+    fun selectAll() {
+        _selectedItems.value = _mediaItems.value
+    }
+
+    fun clearSelection() {
+        _selectedItems.value = emptyList()
+        _isSelectionMode.value = false
+    }
+
+    fun enterSelectionMode() {
+        _isSelectionMode.value = true
     }
 }

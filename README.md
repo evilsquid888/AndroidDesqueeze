@@ -9,7 +9,10 @@ Android application for processing anamorphic photos and videos with automatic s
 - **Video Processing**: Hardware-accelerated video desqueezing with FFmpeg
 - **Multiple Squeeze Ratios**: Support for 1.33x, 1.5x, 1.8x, 2.0x, and custom ratios
 - **Before/After Comparison**: Interactive slider to compare original and processed media
-- **Batch Processing**: Process multiple files at once
+- **Batch Processing**: Process multiple files simultaneously with queue management
+- **Multi-Selection Mode**: Long-press to select multiple items for batch processing
+- **Background Processing**: Continue using your device while processing runs
+- **Progress Notifications**: Real-time updates on batch processing status
 - **Share & Export**: Direct sharing to social media and other apps
 
 ## Building the App
@@ -41,6 +44,7 @@ Key libraries used:
 
 ## Usage
 
+### Single File Processing
 1. **Grant Permissions**: Allow storage access when prompted
 2. **Select Media**: Tap the + button or choose from gallery
 3. **Auto-Detection**: The app will detect anamorphic lens from EXIF
@@ -49,12 +53,22 @@ Key libraries used:
 6. **Compare**: Use the comparison slider to see before/after
 7. **Export**: Share or save the processed file
 
+### Batch Processing
+1. **Enter Selection Mode**: Long-press any media item in the gallery
+2. **Select Multiple Items**: Tap to select/deselect items
+3. **Select All**: Use the checkbox icon in the toolbar
+4. **Process Batch**: Tap "Process X items" button
+5. **Monitor Progress**: View real-time progress in the batch screen
+6. **Background Processing**: Leave the app - you'll get notifications
+7. **Queue Management**: Cancel individual jobs or entire batch
+
 ## Supported Formats
 
 ### Images
 - JPEG (.jpg, .jpeg)
 - PNG (.png)
 - WebP (.webp)
+- HEIF/HEIC (.heif, .heic) - iOS photos (Android Q+)
 - DNG (.dng) - RAW format
 
 ### Videos
